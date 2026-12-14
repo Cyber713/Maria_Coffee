@@ -151,6 +151,16 @@ test('order total comes from database prices, not the client', async () => {
   await post('/api/orders', { items: [{ productId: 1, quantity: 1 }] }).expect(401);
 });
 
+test('duplicate cart lines are combined server-side', async () => {
+  const token = await customer();
+  const res = await post('/api/orders', {
+    items: [{ productId: 1, quantity: 2 }, { productId: 1, quantity: 3 }],
+  }, token).expect(201);
+  const { rows } = await pool.query(`SELECT oi.quantity FROM order_items oi WHERE oi.order_id = $1`, [res.body.orderId]);
+  assert.deepEqual(rows.map((r) => r.quantity), [5]);
+  await post('/api/orders', { items: [{ productId: 1, quantity: 15 }, { productId: 1, quantity: 6 }] }, token).expect(400);
+});
+
 test('customers only see and cancel their own orders (IDOR)', async () => {
   const a = await customer();
   const b = await customer();

@@ -20,7 +20,19 @@ function logout() {
 
 const som = (tiyin) => (tiyin / 100).toLocaleString('ru-RU') + " so'm";
 const esc = (text) => String(text).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-const cart = () => JSON.parse(localStorage.cart || '[]');
+const cart = () => {
+  try {
+    const value = JSON.parse(localStorage.cart || '[]');
+    return Array.isArray(value) ? value.filter((i) =>
+      i && Number.isInteger(i.id) && i.id > 0 &&
+      Number.isInteger(i.qty) && i.qty > 0 &&
+      Number.isInteger(i.price) && i.price >= 0
+    ) : [];
+  } catch {
+    localStorage.removeItem('cart');
+    return [];
+  }
+};
 
 // Order status -> text and colour, used by the customer and the staff pages
 const STATUS = {

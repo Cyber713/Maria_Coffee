@@ -2,6 +2,9 @@
 
 Order coffee and pastries ahead, pay online with Multicard, pick up with a QR code.
 
+In local development Node serves the UI from `public/`. In production nginx serves that static UI and proxies `/api`
+to Node.
+
 **Live:** https://maria.asolutions.uz
 
 Node.js + Express 5 · PostgreSQL 17 · HTML + Bootstrap 5 + plain JavaScript (no build step).

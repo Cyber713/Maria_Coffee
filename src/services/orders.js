@@ -63,10 +63,23 @@ export async function markPaid(uuid, { amount, receiptUrl, raw }) {
       `UPDATE payments SET status='succeeded', receipt_url=$2, raw_payload=$3, updated_at=now() WHERE id=$1`,
       [row.payment_id, receiptUrl, raw],
     );
-    const upd = await client.query(`UPDATE orders SET status='paid', pickup_code=$2 WHERE id=$1 RETURNING *`, [
-      row.id,
-      newPickupCode(),
-    ]);
+    let upd;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        await client.query('SAVEPOINT pickup_code');
+        upd = await client.query(`UPDATE orders SET status='paid', pickup_code=$2 WHERE id=$1 RETURNING *`, [
+          row.id,
+          newPickupCode(),
+        ]);
+        await client.query('RELEASE SAVEPOINT pickup_code');
+        break;
+      } catch (err) {
+        if (err.code !== '23505') throw err;
+        await client.query('ROLLBACK TO SAVEPOINT pickup_code');
+        await client.query('RELEASE SAVEPOINT pickup_code');
+        if (attempt === 4) throw err;
+      }
+    }
     await client.query('COMMIT');
     paidOrder = upd.rows[0];
   } catch (err) {

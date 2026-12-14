@@ -21,6 +21,7 @@ App ──HTTPS──> dev-mesh.multicard.uz (payments), tasnif.soliq.uz (tax co
 | Item | Where |
 |---|---|
 | Code | `/applications/asolutions/maria` |
+| Static UI | `/var/www/maria-coffee` (default; override with `DEPLOY_WEB_DIR`) |
 | Secrets | `/applications/asolutions/maria/.env` (mode 600, never in git) |
 | Service | `/etc/systemd/system/maria-coffee.service` (runs `node --env-file=.env src/server.js`) |
 | nginx site | `/etc/nginx/sites-available/maria.asolutions.uz` (TLS lines added by certbot) |
@@ -34,6 +35,64 @@ App ──HTTPS──> dev-mesh.multicard.uz (payments), tasnif.soliq.uz (tax co
 ```
 
 It uploads the committed code (`git archive HEAD`), runs `npm ci --omit=dev`, applies `db/setup.js` (idempotent) and restarts the service, then checks `/api/health`.
+
+The deploy script copies `public/` and the Bootstrap CSS file to the nginx web root. In production (`NODE_ENV=production`) Express
+does not serve static UI files; nginx serves the web root directly and proxies `/api` to the Node process. In local development
+and tests, Express serves `public/` itself.
+
+The nginx site should include the following routing:
+
+```nginx
+root /var/www/maria-coffee;
+
+location = / {
+    return 302 /menu/;
+}
+
+location /api/ {
+    proxy_pass http://127.0.0.1:3091;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+
+location / {
+    try_files $uri $uri/ =404;
+}
+```
+
+Create `/etc/systemd/system/maria-coffee.service` with:
+
+```ini
+[Unit]
+Description=Maria Coffee API
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/applications/asolutions/maria
+Environment=NODE_ENV=production
+Environment=PORT=3091
+EnvironmentFile=/applications/asolutions/maria/.env
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable and start it:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now maria-coffee
+sudo systemctl status maria-coffee
+```
 
 ## Useful commands (on the server)
 

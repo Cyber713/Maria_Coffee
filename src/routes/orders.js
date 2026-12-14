@@ -17,7 +17,13 @@ const orderBody = z.object({
 });
 
 router.post('/orders', requireAuth, validate(orderBody), async (req, res) => {
-  const { items } = req.body;
+  const quantities = new Map();
+  for (const item of req.body.items) {
+    const quantity = (quantities.get(item.productId) || 0) + item.quantity;
+    if (quantity > 20) throw new HttpError(400, 'No more than 20 of each product can be ordered');
+    quantities.set(item.productId, quantity);
+  }
+  const items = [...quantities].map(([productId, quantity]) => ({ productId, quantity }));
   const client = await pool.connect();
   let order;
   try {
@@ -29,6 +35,9 @@ router.post('/orders', requireAuth, validate(orderBody), async (req, res) => {
     if (products.length !== items.length) throw new HttpError(422, 'Some items are no longer available');
     const price = Object.fromEntries(products.map((p) => [p.id, p.price]));
     const total = items.reduce((sum, i) => sum + price[i.productId] * i.quantity, 0);
+    if (!Number.isSafeInteger(total) || total > 2_147_483_647) {
+      throw new HttpError(422, 'The order total is too large');
+    }
     order = (await client.query(`INSERT INTO orders (user_id, total) VALUES ($1, $2) RETURNING *`, [req.user.id, total])).rows[0];
     for (const i of items) {
       await client.query(`INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES ($1, $2, $3, $4)`, [

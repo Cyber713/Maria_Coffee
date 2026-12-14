@@ -12,6 +12,8 @@ for (const key of ['DATABASE_URL', 'JWT_SECRET', 'MULTICARD_APP_ID', 'MULTICARD_
 }
 
 export const app = express();
+const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+const vendorDir = fileURLToPath(new URL('../node_modules/', import.meta.url));
 
 // Behind nginx: trust X-Forwarded-* so req.ip is the real client (rate limits, Multicard IP check)
 app.set('trust proxy', 1);
@@ -21,9 +23,11 @@ app.use(helmet({ contentSecurityPolicy: { directives: { 'img-src': ["'self'", 'd
 app.use(express.json({ limit: '10kb' }));
 
 app.get('/', (req, res) => res.redirect('/menu/'));
-// Only the public/ folder is served. no-cache: browsers re-check files, so a deploy takes effect at once
-app.use(express.static('public', { setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
-app.get('/vendor/bootstrap.min.css', (req, res) => res.sendFile('bootstrap/dist/css/bootstrap.min.css', { root: 'node_modules' }));
+// In production nginx serves the UI and only proxies /api to Node. Local/test environments serve public/ through Node.
+if (process.env.NODE_ENV !== 'production') {
+  app.use(express.static(publicDir, { setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
+  app.get('/vendor/bootstrap.min.css', (req, res) => res.sendFile('bootstrap/dist/css/bootstrap.min.css', { root: vendorDir }));
+}
 
 // No CORS middleware on purpose: the frontend is on the same origin, other sites can't call the API from a browser
 app.use('/api', apiLimiter, requireJson, readUser);
