@@ -1,0 +1,2 @@
+.lane { background: var(--tile); border-radius: 20px; padding: 14px; min-height: 140px; }
+.lane h2 { margin-bottom: 12px; }

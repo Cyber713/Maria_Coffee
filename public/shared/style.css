@@ -1,0 +1,75 @@
+/* Design rules: one accent (terracotta) for primary actions; warm greys only.
+   Shapes: buttons are pills, cards 20px, picture tiles 16px, inputs 12px. */
+:root {
+  --accent: #b5451b; --accent-dark: #933512;
+  --ink: #1f1612; --muted: #7a6f66; --tile: #f3e9dd; --tile-dark: #e8d9c8;
+  --bs-body-bg: #f7f3ee; --bs-body-color: var(--ink); --bs-secondary-color: var(--muted);
+  --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bs-border-color: #e9dfd3; --bs-border-radius: 12px;
+  --bs-link-color-rgb: 181, 69, 27; --bs-link-hover-color-rgb: 147, 53, 18;
+}
+
+/* ---------- top menu ---------- */
+header { background: #fff; position: sticky; top: 0; z-index: 10; box-shadow: 0 1px 0 #efe6dc; }
+header nav { max-width: 1040px; margin: auto; padding: 12px 16px; display: flex; align-items: center; gap: 16px; white-space: nowrap; }
+header a { color: var(--muted); text-decoration: none; font-weight: 500; }
+header a:hover, header a[aria-current] { color: var(--ink); }
+header a[aria-current] { font-weight: 700; }
+header .btn-link { color: var(--muted); text-decoration: none; font-weight: 500; padding: 0; }
+.brand { color: var(--ink); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; }
+.brand span { color: var(--accent); }
+
+/* ---------- page ---------- */
+main { max-width: 1040px; padding-top: 28px; padding-bottom: 104px; }
+main.narrow { max-width: 440px; }
+h1 { font-weight: 800; letter-spacing: -0.03em; font-size: clamp(1.8rem, 5vw, 2.4rem); margin-bottom: 0.75rem; }
+h2 { font-weight: 700; letter-spacing: -0.01em; }
+
+/* white surfaces on the cream page (Bootstrap would give them the page colour) */
+.card, .list-group { --bs-card-bg: #fff; --bs-list-group-bg: #fff; border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgb(31 22 18 / 0.06), 0 6px 18px rgb(31 22 18 / 0.07); }
+.form-control, .form-select { background-color: #fff; }
+.card-body { padding: 20px; }
+.list-group-item { border-color: #f1e8de; padding: 14px 16px; }
+.list-group-item:first-child { border-radius: 20px 20px 0 0; }
+.list-group-item:last-child { border-radius: 0 0 20px 20px; }
+.table { --bs-table-bg: transparent; margin: 0; }
+.table th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+.alert { border: 0; border-radius: 14px; }
+.badge { border-radius: 999px; font-weight: 600; padding: 0.45em 0.8em; }
+
+/* picture on a tinted tile */
+.tile { background: var(--tile); border-radius: 16px; display: grid; place-items: center; }
+.tile img { width: 70%; max-width: 132px; }
+.tile.small { width: 56px; height: 56px; flex: none; border-radius: 14px; }
+.code { font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.15em; text-transform: uppercase; }
+
+/* ---------- forms and buttons ---------- */
+.form-control, .form-select { padding: 0.7rem 0.9rem; }
+.form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 0.2rem rgb(181 69 27 / 0.15); }
+.form-label { font-weight: 600; font-size: 0.9rem; }
+.form-label .form-control, .form-label .form-select { margin-top: 6px; font-weight: 400; }
+
+.btn { border-radius: 999px; --bs-btn-font-weight: 600; --bs-btn-padding-x: 1.2rem; --bs-btn-focus-shadow-rgb: 181, 69, 27; }
+.btn:active { transform: scale(0.97); }
+.btn-brand {
+  --bs-btn-color: #fff; --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--accent-dark); --bs-btn-hover-border-color: var(--accent-dark);
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--accent-dark); --bs-btn-active-border-color: var(--accent-dark);
+  --bs-btn-disabled-color: #fff; --bs-btn-disabled-bg: var(--accent); --bs-btn-disabled-border-color: var(--accent);
+}
+/* quiet secondary button: tinted, no outline */
+.btn-outline-brand {
+  --bs-btn-color: var(--ink); --bs-btn-bg: var(--tile); --bs-btn-border-color: var(--tile);
+  --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: var(--tile-dark); --bs-btn-hover-border-color: var(--tile-dark);
+  --bs-btn-active-color: var(--ink); --bs-btn-active-bg: var(--tile-dark); --bs-btn-active-border-color: var(--tile-dark);
+}
+
+/* − 2 + quantity control (menu and cart): light pill, white minus, accent plus */
+.stepper { display: flex; justify-content: space-between; align-items: center; background: var(--tile); border-radius: 999px; padding: 4px; font-weight: 800; font-size: 1.05rem; }
+.stepper button { width: 38px; height: 38px; border: 0; border-radius: 50%; font-size: 1.3rem; line-height: 1; background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgb(31 22 18 / 0.15); }
+.stepper button[data-step="1"] { background: var(--accent); color: #fff; }
+.stepper button:hover { filter: brightness(0.94); }
+.stepper button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#cartCount { background: var(--accent); color: #fff; }
+#cartCount:empty { display: none; }
+.list-group-item:only-child { border-radius: 20px; }

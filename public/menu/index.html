@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu — Maria Coffee &amp; Bakery</title>
+  <link rel="icon" href="/img/coffee.svg">
+  <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/shared/style.css?v=1">
+  <link rel="stylesheet" href="menu.css?v=1">
+</head>
+<body>
+  <header id="nav"></header>
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Order ahead.<br>Skip the queue.</h1>
+        <p>Pay online, pick up with a QR code.</p>
+      </div>
+      <img src="/img/cappuccino.svg" alt="">
+    </section>
+    <div id="categories" class="chips" role="group" aria-label="Category"></div>
+    <div id="list" class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">Loading…</div>
+    <a id="cartBar" href="/cart/" class="btn btn-brand btn-lg" hidden></a>
+  </main>
+  <script src="/shared/api.js?v=1"></script>
+  <script src="menu.js?v=1"></script>
+</body>
+</html>

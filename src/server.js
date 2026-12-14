@@ -1,0 +1,57 @@
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import helmet from 'helmet';
+import { pool } from './db.js';
+import { readUser, requireJson, apiLimiter, HttpError } from './middleware.js';
+import authRoutes from './routes/auth.js';
+import catalogRoutes from './routes/catalog.js';
+import orderRoutes from './routes/orders.js';
+
+for (const key of ['DATABASE_URL', 'JWT_SECRET', 'MULTICARD_APP_ID', 'MULTICARD_SECRET', 'MULTICARD_STORE_ID']) {
+  if (!process.env[key]) throw new Error(`Missing environment variable ${key} (see .env.example)`);
+}
+
+export const app = express();
+
+// Behind nginx: trust X-Forwarded-* so req.ip is the real client (rate limits, Multicard IP check)
+app.set('trust proxy', 1);
+
+// Security headers. CSP: scripts/styles only from our own site, images also as data: (QR codes)
+app.use(helmet({ contentSecurityPolicy: { directives: { 'img-src': ["'self'", 'data:'], 'style-src': ["'self'"] } } }));
+app.use(express.json({ limit: '10kb' }));
+
+app.get('/', (req, res) => res.redirect('/menu/'));
+// Only the public/ folder is served. no-cache: browsers re-check files, so a deploy takes effect at once
+app.use(express.static('public', { setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
+app.get('/vendor/bootstrap.min.css', (req, res) => res.sendFile('bootstrap/dist/css/bootstrap.min.css', { root: 'node_modules' }));
+
+// No CORS middleware on purpose: the frontend is on the same origin, other sites can't call the API from a browser
+app.use('/api', apiLimiter, requireJson, readUser);
+
+app.get('/api/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok', db: 'ok' });
+  } catch {
+    res.status(503).json({ status: 'ok', db: 'down' });
+  }
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api', catalogRoutes);
+app.use('/api', orderRoutes);
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+// Errors -> JSON. Unexpected errors are logged and hidden from the client
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request body too large' });
+  if (!(err instanceof HttpError)) console.error(err);
+  const status = err instanceof HttpError ? err.status : 500;
+  res.status(status).json({ error: status === 500 ? 'Internal server error' : err.message, code: err.code });
+});
+
+// Start listening only when run directly (tests import the app without opening a port)
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  app.listen(process.env.PORT || 3000, () => console.log(`Maria Coffee listening on port ${process.env.PORT || 3000}`));
+}

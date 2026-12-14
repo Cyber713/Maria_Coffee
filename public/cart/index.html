@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart — Maria Coffee &amp; Bakery</title>
+  <link rel="icon" href="/img/coffee.svg">
+  <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/shared/style.css?v=1">
+  <link rel="stylesheet" href="cart.css?v=1">
+</head>
+<body>
+  <header id="nav"></header>
+  <main class="container">
+    <h1>Cart</h1>
+    <div id="msg" role="alert"></div>
+    <ul id="list" class="list-group mb-3"></ul>
+    <div id="summary" class="card card-body" hidden>
+      <div class="d-flex justify-content-between fs-5 mb-3"><span>Total</span><b id="total"></b></div>
+      <button id="pay" class="btn btn-brand btn-lg"></button>
+      <small class="text-muted mt-2">Secure payment on the Multicard page (Uzcard, Humo, Payme, Click…). After paying you get a QR code for pickup.</small>
+    </div>
+    <div id="empty" class="text-center py-5" hidden>
+      <p>Your cart is empty.</p>
+      <a class="btn btn-brand" href="/menu/">Browse the menu</a>
+    </div>
+  </main>
+  <script src="/shared/api.js?v=1"></script>
+  <script src="cart.js?v=1"></script>
+</body>
+</html>

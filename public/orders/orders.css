@@ -1,0 +1,6 @@
+.tile { display: block; }
+.tile .qr { width: 200px; max-width: 100%; border-radius: 12px; border: 10px solid #fff; }
+.steps { display: flex; gap: 6px; list-style: none; padding: 0; text-align: center; font-size: 0.85rem; color: var(--muted); }
+.steps li { flex: 1; border-top: 5px solid var(--tile-dark); border-radius: 3px; padding-top: 6px; }
+.steps .done { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+main { max-width: 640px; }

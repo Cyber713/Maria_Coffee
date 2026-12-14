@@ -1,0 +1,3 @@
+.line-total { min-width: 104px; }
+.stepper { width: 116px; flex: none; }
+@media (max-width: 520px) { .line-total { display: none; } } /* small phones: the total is in the summary */

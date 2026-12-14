@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders — Maria Coffee &amp; Bakery</title>
+  <link rel="icon" href="/img/coffee.svg">
+  <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/shared/style.css?v=1">
+  <link rel="stylesheet" href="staff.css?v=1">
+</head>
+<body>
+  <header id="nav"></header>
+  <main class="container">
+    <h1>Orders</h1>
+    <form id="pickup" class="card card-body mb-3">
+      <label for="code" class="form-label fw-semibold">Hand over an order</label>
+      <div class="d-flex gap-2">
+        <input id="code" name="code" class="form-control form-control-lg code" placeholder="Pickup code" required
+               pattern="[A-Za-z0-9]{8}" maxlength="8" autocomplete="off" autofocus>
+        <button class="btn btn-brand btn-lg text-nowrap">Hand over</button>
+      </div>
+    </form>
+    <div id="msg" role="status"></div>
+    <div class="row g-3">
+      <section class="col-md-4"><div class="lane"><h2 class="h6">New <span id="count-paid" class="badge text-bg-info"></span></h2><div id="paid"></div></div></section>
+      <section class="col-md-4"><div class="lane"><h2 class="h6">Preparing <span id="count-preparing" class="badge text-bg-warning"></span></h2><div id="preparing"></div></div></section>
+      <section class="col-md-4"><div class="lane"><h2 class="h6">Ready <span id="count-ready" class="badge text-bg-success"></span></h2><div id="ready"></div></div></section>
+    </div>
+    <small id="updated" class="text-muted"></small>
+  </main>
+  <script src="/shared/api.js?v=1"></script>
+  <script src="staff.js?v=1"></script>
+</body>
+</html>

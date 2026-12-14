@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales — Maria Coffee &amp; Bakery</title>
+  <link rel="icon" href="/img/coffee.svg">
+  <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/shared/style.css?v=1">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+  <header id="nav"></header>
+  <main class="container">
+    <h1>Sales</h1>
+    <p class="text-muted">Last 7 days, paid orders only</p>
+    <div id="msg" role="alert"></div>
+    <div class="row g-3 mb-4">
+      <div class="col-sm-4"><div class="card card-body"><small class="text-muted">Revenue</small><b id="revenue" class="fs-2">…</b></div></div>
+      <div class="col-sm-4"><div class="card card-body"><small class="text-muted">Paid orders</small><b id="orders" class="fs-2">…</b></div></div>
+      <div class="col-sm-4"><div class="card card-body"><small class="text-muted">Average order</small><b id="average" class="fs-2">…</b></div></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-7">
+        <h2 class="h5">By day</h2>
+        <div class="card p-2"><table class="table">
+          <thead><tr><th>Day</th><th class="text-end">Orders</th><th class="text-end">Revenue</th></tr></thead>
+          <tbody id="days"></tbody>
+        </table></div>
+      </div>
+      <div class="col-md-5">
+        <h2 class="h5">Best sellers</h2>
+        <ol id="top" class="list-group list-group-numbered"></ol>
+      </div>
+    </div>
+  </main>
+  <script src="/shared/api.js?v=1"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>

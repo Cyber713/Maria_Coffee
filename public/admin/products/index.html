@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products — Maria Coffee &amp; Bakery</title>
+  <link rel="icon" href="/img/coffee.svg">
+  <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/shared/style.css?v=1">
+  <link rel="stylesheet" href="products.css?v=1">
+</head>
+<body>
+  <header id="nav"></header>
+  <main class="container">
+    <div class="d-flex justify-content-between align-items-center">
+      <h1>Products</h1>
+      <button id="new" class="btn btn-brand">+ New product</button>
+    </div>
+    <div id="msg" role="alert"></div>
+    <div class="card p-2 table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th></th><th>Name</th><th>Category</th><th class="text-end">Price</th><th>Status</th><th></th></tr></thead>
+        <tbody id="products"></tbody>
+      </table>
+    </div>
+
+    <dialog id="modal" aria-labelledby="modalTitle">
+      <form id="product">
+        <h2 id="modalTitle" class="h5"></h2>
+        <input name="id" type="hidden">
+        <label class="form-label w-100">Name
+          <input name="name" class="form-control" required minlength="2" maxlength="80"></label>
+        <label class="form-label w-100">Description
+          <input name="description" class="form-control" maxlength="300"></label>
+        <div class="row">
+          <label class="form-label col-6">Price (so'm)
+            <input name="price" type="number" class="form-control" required min="0" step="1"></label>
+          <label class="form-label col-6">Category
+            <select name="categoryId" class="form-select"></select></label>
+        </div>
+        <label class="form-label w-100">Picture
+          <select name="imageUrl" class="form-select">
+            <option value="/img/coffee.svg">Coffee (default)</option>
+            <option value="/img/espresso.svg">Espresso</option>
+            <option value="/img/americano.svg">Americano</option>
+            <option value="/img/cappuccino.svg">Cappuccino</option>
+            <option value="/img/latte.svg">Latte</option>
+            <option value="/img/flat-white.svg">Flat white</option>
+            <option value="/img/raf.svg">Raf</option>
+            <option value="/img/croissant.svg">Croissant</option>
+            <option value="/img/almond-croissant.svg">Almond croissant</option>
+            <option value="/img/cinnamon-roll.svg">Cinnamon roll</option>
+            <option value="/img/muffin.svg">Muffin</option>
+            <option value="/img/cheesecake.svg">Cheesecake</option>
+            <option value="/img/medovik.svg">Layer cake</option>
+          </select></label>
+        <div class="row">
+          <label class="form-label col-7">MXIK tax code (17 digits)
+            <input name="mxik" class="form-control" required pattern="[0-9]{17}" maxlength="17" inputmode="numeric"></label>
+          <label class="form-label col-5">Package code
+            <input name="packageCode" class="form-control" required pattern="[0-9]+" inputmode="numeric"></label>
+        </div>
+        <small class="text-muted d-block mb-2">Codes are checked on tasnif.soliq.uz when you save.</small>
+        <label class="d-block mb-3"><input name="isAvailable" type="checkbox" checked> Show on the menu</label>
+        <div id="formMsg" class="text-danger small mb-2" role="alert"></div>
+        <button id="save" class="btn btn-brand">Save</button>
+        <button type="button" id="close" class="btn btn-outline-secondary">Cancel</button>
+      </form>
+    </dialog>
+  </main>
+  <script src="/shared/api.js?v=1"></script>
+  <script src="products.js?v=1"></script>
+</body>
+</html>
