@@ -10,6 +10,10 @@ import orderRoutes from './routes/orders.js';
 for (const key of ['DATABASE_URL', 'JWT_SECRET', 'MULTICARD_APP_ID', 'MULTICARD_SECRET', 'MULTICARD_STORE_ID']) {
   if (!process.env[key]) throw new Error(`Missing environment variable ${key} (see .env.example)`);
 }
+// Production sends real email through Mailtrap: without a token nobody could receive their code
+if (process.env.NODE_ENV === 'production' && !process.env.MAILTRAP_TOKEN) {
+  throw new Error('Missing environment variable MAILTRAP_TOKEN (required in production, see .env.example)');
+}
 
 export const app = express();
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
@@ -18,8 +22,15 @@ const vendorDir = fileURLToPath(new URL('../node_modules/', import.meta.url));
 // Behind nginx: trust X-Forwarded-* so req.ip is the real client (rate limits, Multicard IP check)
 app.set('trust proxy', 1);
 
-// Security headers. CSP: scripts/styles only from our own site, images also as data: (QR codes)
-app.use(helmet({ contentSecurityPolicy: { directives: { 'img-src': ["'self'", 'data:'], 'style-src': ["'self'"] } } }));
+// Security headers. CSP: scripts/styles only from our own site, images also as data: (QR codes).
+// One exception: Cloudflare (our proxy) adds its Web Analytics beacon to every page.
+const csp = {
+  'img-src': ["'self'", 'data:'],
+  'style-src': ["'self'"],
+  'script-src': ["'self'", 'https://static.cloudflareinsights.com'],
+  'connect-src': ["'self'", 'https://cloudflareinsights.com'],
+};
+app.use(helmet({ contentSecurityPolicy: { directives: csp } }));
 app.use(express.json({ limit: '10kb' }));
 
 app.get('/', (req, res) => res.redirect('/menu/'));
@@ -57,5 +68,8 @@ app.use((err, req, res, next) => {
 
 // Start listening only when run directly (tests import the app without opening a port)
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  app.listen(process.env.PORT || 3000, () => console.log(`Maria Coffee listening on port ${process.env.PORT || 3000}`));
+  // Loopback only: nginx is the public entry point. Set HOST=0.0.0.0 only where a platform's router must reach the app.
+  const port = process.env.PORT || 3000;
+  const host = process.env.HOST || '127.0.0.1';
+  app.listen(port, host, () => console.log(`Maria Coffee listening on ${host}:${port}`));
 }

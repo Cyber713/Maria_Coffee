@@ -41,6 +41,8 @@ npm run dev               # http://localhost:3000
 ```
 
 Without `MAILTRAP_TOKEN`, emails are printed to the console. With `DEV_FIXED_OTP=111111` every email code is `111111`.
+In production (`NODE_ENV=production`) `MAILTRAP_TOKEN` is required and `DEV_FIXED_OTP` is ignored. The server listens on
+`127.0.0.1` unless `HOST` is set.
 
 Payments: Multicard can't call back to `localhost`, so a local payment is never confirmed. Test the full payment on
 the deployed site.
@@ -52,7 +54,7 @@ podman exec maria-pg createdb -U maria maria_test   # once
 npm test
 ```
 
-15 API tests (node:test + supertest) on a separate database with fake Multicard and tasnif servers. They cover the
+18 API tests (node:test + supertest) on a separate database with fake Multicard and tasnif servers. They cover the
 main flows, validation and security: SQL injection, other customers' orders, forged tokens, forged or unconfirmed
 payment callbacks, code guessing, price tampering, single-use pickup codes.
 

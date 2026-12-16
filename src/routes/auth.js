@@ -18,8 +18,9 @@ const DUMMY_HASH = bcrypt.hashSync('timing-equaliser', 12);
 const hashCode = (code) => crypto.createHmac('sha256', process.env.JWT_SECRET).update(code).digest('hex');
 
 async function sendCode(user) {
-  // DEV_FIXED_OTP: testing without real email (every code = that value)
-  const code = process.env.DEV_FIXED_OTP || String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+  // DEV_FIXED_OTP: testing without real email (every code = that value). Never honoured in production.
+  const fixed = process.env.NODE_ENV !== 'production' && process.env.DEV_FIXED_OTP;
+  const code = fixed || String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
   await pool.query(`UPDATE email_otps SET used_at = now() WHERE user_id = $1 AND used_at IS NULL`, [user.id]);
   await pool.query(
     `INSERT INTO email_otps (user_id, purpose, code_hash, expires_at) VALUES ($1, 'verify_email', $2, now() + interval '10 minutes')`,

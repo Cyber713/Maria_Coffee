@@ -113,6 +113,42 @@ test('non-JSON bodies are rejected', async () => {
   await request(app).post('/api/auth/login').type('form').send('email=a').expect(415);
 });
 
+test('SQL injection payloads are treated as data', async () => {
+  const users = async () => (await pool.query(`SELECT count(*)::int AS n FROM users`)).rows[0].n;
+  const before = await users();
+  // login bypass attempts: in the password (reaches the query as a parameter) and in the email (fails validation)
+  await post('/api/auth/login', { email: process.env.ADMIN_EMAIL, password: `' OR '1'='1' --` }).expect(401);
+  await post('/api/auth/login', { email: `${process.env.ADMIN_EMAIL}' OR '1'='1`, password: 'x' }).expect(400);
+  // stacked query in a text field: stored as plain text, nothing is dropped
+  const name = `Robert'); DROP TABLE users;--`;
+  await post('/api/auth/register', { fullName: name, email: 'bobby@test.uz', password: 'password123' }).expect(201);
+  const { rows } = await pool.query(`SELECT full_name FROM users WHERE email = 'bobby@test.uz'`);
+  assert.equal(rows[0].full_name, name);
+  assert.equal(await users(), before + 1);
+  // ids, JSON fields and query strings
+  const token = await customer();
+  await post('/api/orders/1%20OR%201=1/cancel', {}, token).expect(400);
+  await post('/api/orders', { items: [{ productId: '1; DROP TABLE orders', quantity: 1 }] }, token).expect(400);
+  const menu = (await request(app).get('/api/products').expect(200)).body.length;
+  assert.equal((await request(app).get(`/api/products?all=1'%20OR%20'1'='1`).expect(200)).body.length, menu);
+});
+
+test('fixed test code is ignored in production', async () => {
+  const email = 'prod@test.uz';
+  const log = console.log;
+  process.env.NODE_ENV = 'production';
+  console.log = () => {}; // outside test mode the dev mailer prints every email
+  try {
+    await post('/api/auth/register', { fullName: 'Prod', email, password: 'password123' }).expect(201);
+    const sent = outbox[0].subject.match(/\d{6}/)[0]; // a random code, even though DEV_FIXED_OTP=111111 is set
+    if (sent !== '111111') await post('/api/auth/verify-email', { email, code: '111111' }).expect(400); // 1 in a million
+    await post('/api/auth/verify-email', { email, code: sent }).expect(200);
+  } finally {
+    process.env.NODE_ENV = 'test';
+    console.log = log;
+  }
+});
+
 // ---------- products (CRUD) ----------
 test('public menu hides unavailable products; only admin can change products', async () => {
   assert.equal((await request(app).get('/api/products').expect(200)).body.length, 12);

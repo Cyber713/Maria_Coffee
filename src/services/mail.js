@@ -1,4 +1,5 @@
 // Transactional email via Mailtrap's Email Sending API.
+// Production always sends through Mailtrap (server.js refuses to start without MAILTRAP_TOKEN).
 // Without MAILTRAP_TOKEN (local dev / tests) emails are printed to the console
 // and kept in memory (the tests read them).
 const SEND_URL = process.env.MAILTRAP_SANDBOX_INBOX_ID
